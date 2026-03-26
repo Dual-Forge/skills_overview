@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<!-- Regenerate: npm install && npm run sync (reads ~/.agents/skills; override with AGENTS_SKILLS_ROOT) -->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent skills library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg0: #0c0d10;
+      --bg1: #12141a;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.07);
+      --ink: #f2f0ea;
+      --muted: #9b968a;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #3ee0a9;
+      --accent-dim: rgba(62, 224, 169, 0.15);
+      --glow: rgba(62, 224, 169, 0.35);
+      --mesh-a: #1a2a24;
+      --mesh-b: #1a1f2e;
+      --mesh-c: #241a28;
+    }
+
+    [data-theme="light"] {
+      --bg0: #f4f1ea;
+      --bg1: #ebe6dc;
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-hover: rgba(255, 255, 255, 0.95);
+      --ink: #14120f;
+      --muted: #5c574d;
+      --border: rgba(20, 18, 15, 0.12);
+      --accent: #0d6e4d;
+      --accent-dim: rgba(13, 110, 77, 0.12);
+      --glow: rgba(13, 110, 77, 0.2);
+      --mesh-a: #dde8e2;
+      --mesh-b: #e2dde8;
+      --mesh-c: #e8e0d8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg0);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, var(--mesh-a), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 85% 20%, var(--mesh-b), transparent 50%),
+        radial-gradient(ellipse 60% 45% at 40% 95%, var(--mesh-c), transparent 55%),
+        var(--bg0);
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 12px;
+      z-index: 100;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--bg0);
+      font-size: 12px;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+    .skip-link:focus { left: 12px; }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 24px 96px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-top: 10px;
+      max-width: 18ch;
+    }
+
+    h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .lede {
+      margin-top: 16px;
+      max-width: 52ch;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 24px var(--glow);
+    }
+
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .theme-toggle:hover { border-color: var(--accent); }
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .theme-toggle svg { width: 20px; height: 20px; }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .search-field {
+      flex: 1;
+      min-width: min(100%, 280px);
+      position: relative;
+    }
+
+    .search-field input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 14px 16px 14px 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .search-field input::placeholder { color: var(--muted); opacity: 0.85; }
+    .search-field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    .search-field .kbd-hint {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .count-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .hidden { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color var(--transition), border-color var(--transition), background var(--transition);
+    }
+    .chip:hover {
+      color: var(--ink);
+      border-color: var(--muted);
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .chip:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .card {
+      position: relative;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 22px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+      scroll-margin-top: 100px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .card.enter {
+        animation: rise 0.5s ease both;
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card:hover { transform: none; }
+    }
+
+    .card.span-wide {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 720px) {
+      .card.span-wide { grid-column: span 1; }
+    }
+
+    .card.hidden { display: none !important; }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height:1.25;
+    }
+
+    .card-cat {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 4px;
+      max-width: 140px;
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.75;
+      flex: 1;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0.9;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .card-actions button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color var(--transition), border-color var(--transition), background var(--transition);
+    }
+    .card-actions button:hover {
+      color: var(--ink);
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .card-actions button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .empty-state.hidden { display: none; }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+    }
+
+    footer code {
+      font-size: 10px;
+      word-break: break-all;
+      color: var(--ink);
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <div class="mesh-bg" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#catalog">Skip to catalog</a>
+
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <p class="eyebrow">Local library</p>
+        <h1>Every skill on <em>this</em> machine</h1>
+        <p class="lede">Parsed from <code style="color:var(--accent);font-size:12px;">SKILL.md</code> frontmatter under your agent skills folder. Press <kbd style="border:1px solid var(--border);padding:2px 6px;border-radius:4px;">/</kbd> to search.</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" id="btn-surprise" aria-label="Scroll to a random visible skill">Surprise me</button>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle light and dark theme" title="Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <div class="search-field">
+        <span class="kbd-hint" aria-hidden="true">/</span>
+        <label class="sr-only" for="q">Search skills</label>
+        <input type="search" id="q" name="q" autocomplete="off" placeholder="Filter by name, folder, or description…" enterkeyhint="search">
+      </div>
+      <span class="count-pill" id="count-pill" aria-hidden="true">0 skills</span>
+    </div>
+
+    <p id="live-region" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+    <div class="chips" id="chips" role="toolbar" aria-label="Filter by category"></div>
+
+    <main id="catalog">
+      <div class="bento" id="bento"></div>
+      <div class="empty-state hidden" id="empty" role="status">No skills match that filter. Try another category or search term.</div>
+    </main>
+
+    <footer>
+      <span>Regenerate with <code>npm run sync</code> after you add or edit skills.</span>
+      <span>Source: <code id="footer-root"></code></span>
+    </footer>
+  </div>
+
+  <script type="application/json" id="skill-data">
+%%%SKILLS_JSON%%%
+  </script>
+
+  <script>
+    (function () {
+      var dataEl = document.getElementById('skill-data');
+      var data;
+      try {
+        data = JSON.parse(dataEl.textContent);
+      } catch (e) {
+        console.error(e);
+        data = { skills: [], skillsRoot: '', count: 0, generatedAt: '' };
+      }
+
+      var skills = data.skills || [];
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      var qInput = document.getElementById('q');
+      var bento = document.getElementById('bento');
+      var chipsEl = document.getElementById('chips');
+      var emptyEl = document.getElementById('empty');
+      var countPill = document.getElementById('count-pill');
+      var liveRegion = document.getElementById('live-region');
+      var footerRoot = document.getElementById('footer-root');
+      var themeToggle = document.getElementById('theme-toggle');
+      var btnSurprise = document.getElementById('btn-surprise');
+      var iconSun = themeToggle.querySelector('.icon-sun');
+      var iconMoon = themeToggle.querySelector('.icon-moon');
+
+      var activeCategory = 'All';
+
+      function uniqueCategories() {
+        var set = {};
+        for (var i = 0; i < skills.length; i++) {
+          var c = skills[i].category || 'Other';
+          set[c] = true;
+        }
+        var list = Object.keys(set);
+        list.sort(function (a, b) { return a.localeCompare(b, 'en'); });
+        return list;
+      }
+
+      function normalize(s) {
+        return (s || '').toLowerCase();
+      }
+
+      function matchesSearch(skill, q) {
+        if (!q) return true;
+        var n = normalize(skill.name) + ' ' + normalize(skill.folder) + ' ' + normalize(skill.description);
+        return n.indexOf(q) !== -1;
+      }
+
+      function matchesCategory(skill) {
+        if (activeCategory === 'All') return true;
+        return (skill.category || 'Other') === activeCategory;
+      }
+
+      function isVisible(skill, q) {
+        return matchesSearch(skill, q) && matchesCategory(skill);
+      }
+
+      function spanWide(skill) {
+        return (skill.description && skill.description.length > 200);
+      }
+
+      function renderCards() {
+        var q = normalize(qInput.value.trim());
+        bento.innerHTML = '';
+        var visible = [];
+        for (var i = 0; i < skills.length; i++) {
+          if (isVisible(skills[i], q)) visible.push(skills[i]);
+        }
+
+        for (var j = 0; j < visible.length; j++) {
+          var s = visible[j];
+          var card = document.createElement('article');
+          card.className = 'card';
+          if (spanWide(s)) card.classList.add('span-wide');
+          if (!reducedMotion) card.classList.add('enter');
+          card.style.animationDelay = reducedMotion ? '0s' : (j * 0.035) + 's';
+          card.dataset.folder = s.folder;
+          card.setAttribute('aria-label', s.name);
+          card.setAttribute('tabindex', '-1');
+
+          var head = document.createElement('div');
+          head.className = 'card-head';
+          var title = document.createElement('h2');
+          title.className = 'card-title';
+          title.textContent = s.name;
+          var cat = document.createElement('span');
+          cat.className = 'card-cat';
+          cat.textContent = s.category || 'Other';
+          head.appendChild(title);
+          head.appendChild(cat);
+
+          var desc = document.createElement('p');
+          desc.className = 'card-desc';
+          desc.textContent = s.description;
+
+          var meta = document.createElement('p');
+          meta.className = 'card-meta';
+          meta.textContent = 'Folder: ' + s.folder;
+
+          var actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          var btnPath = document.createElement('button');
+          btnPath.type = 'button';
+          btnPath.textContent = 'Copy folder path';
+          btnPath.addEventListener('click', function (path) {
+            return function () {
+              navigator.clipboard.writeText(path).then(function () {
+                announce('Copied folder path');
+              });
+            };
+          }(s.folderPath));
+
+          var btnId = document.createElement('button');
+          btnId.type = 'button';
+          btnId.textContent = 'Copy skill id';
+          btnId.addEventListener('click', function (id) {
+            return function () {
+              navigator.clipboard.writeText(id).then(function () {
+                announce('Copied skill id');
+              });
+            };
+          }(s.name));
+
+          actions.appendChild(btnPath);
+          actions.appendChild(btnId);
+
+          card.appendChild(head);
+          card.appendChild(desc);
+          card.appendChild(meta);
+          card.appendChild(actions);
+          bento.appendChild(card);
+        }
+
+        var n = visible.length;
+        countPill.textContent = n + (n === 1 ? ' skill' : ' skills');
+        emptyEl.classList.toggle('hidden', n !== 0);
+        announce(n + ' skills shown');
+      }
+
+      function announce(msg) {
+        liveRegion.textContent = '';
+        window.requestAnimationFrame(function () {
+          liveRegion.textContent = msg;
+        });
+      }
+
+      function renderChips() {
+        chipsEl.innerHTML = '';
+        var cats = uniqueCategories();
+        var all = ['All'].concat(cats);
+        for (var i = 0; i < all.length; i++) {
+          var label = all[i];
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.textContent = label;
+          btn.setAttribute('aria-pressed', label === activeCategory ? 'true' : 'false');
+          btn.addEventListener('click', function (lbl) {
+            return function () {
+              activeCategory = lbl;
+              updateChipPressed();
+              renderCards();
+            };
+          }(label));
+          chipsEl.appendChild(btn);
+        }
+      }
+
+      function updateChipPressed() {
+        var buttons = chipsEl.querySelectorAll('.chip');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute('aria-pressed', buttons[i].textContent === activeCategory ? 'true' : 'false');
+        }
+      }
+
+      qInput.addEventListener('input', function () {
+        renderCards();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && e.target !== qInput) {
+          var t = e.target;
+          if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+          e.preventDefault();
+          qInput.focus();
+        }
+      });
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        iconSun.classList.toggle('hidden', theme !== 'dark');
+        iconMoon.classList.toggle('hidden', theme !== 'light');
+        try {
+          localStorage.setItem('skills-overview-theme', theme);
+        } catch (err) {}
+      }
+
+      themeToggle.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      try {
+        var saved = localStorage.getItem('skills-overview-theme');
+        if (saved === 'light' || saved === 'dark') applyTheme(saved);
+        else applyTheme('dark');
+      } catch (err) {
+        applyTheme('dark');
+      }
+
+      btnSurprise.addEventListener('click', function () {
+        var cards = bento.querySelectorAll('.card');
+        if (!cards.length) return;
+        var idx = Math.floor(Math.random() * cards.length);
+        cards[idx].scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+        cards[idx].focus({ preventScroll: true });
+        announce('Jumped to ' + cards[idx].querySelector('.card-title').textContent);
+      });
+
+      footerRoot.textContent = data.skillsRoot || '';
+
+      renderChips();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
